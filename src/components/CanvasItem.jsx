@@ -447,10 +447,12 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
           style={{ display: 'block', transform: item.mirror ? 'scaleX(-1)' : undefined }}
           preserveAspectRatio="none"
         >
+          {/* White fill under the quarter-circle arc */}
+          <path d="M 0 100 L 100 100 A 100 100 0 0 0 0 0 Z" fill="white" />
           {/* Door panel line along bottom */}
           <line x1="0" y1="100" x2="100" y2="100" stroke="#16A34A" strokeWidth="5" />
           {/* Quarter-circle swing arc */}
-          <path d="M 100 100 A 100 100 0 0 0 0 0" fill="none" stroke="#16A34A" strokeWidth="2" strokeDasharray="5 3" />
+          <path d="M 100 100 A 100 100 0 0 0 0 0" fill="none" stroke="#16A34A" strokeWidth="4" strokeDasharray="12 5" />
           {/* Door open position line */}
           <line x1="0" y1="0" x2="0" y2="100" stroke="#16A34A" strokeWidth="2" opacity="0.4" />
           {/* Hinge dot */}
