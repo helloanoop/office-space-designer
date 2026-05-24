@@ -7,7 +7,7 @@ function snap(v) {
   return Math.round(v * 2) / 2;
 }
 
-function DistanceSvg({ item }) {
+function DistanceSvg({ item, zoom }) {
   const isVert = item.orientation === 'vertical';
   const len = isVert ? item.height : item.width;
 
@@ -38,7 +38,7 @@ function DistanceSvg({ item }) {
         top: '50%',
         transform: 'translate(-50%, -50%)',
         color: '#ef4444',
-        fontSize: 12,
+        fontSize: 12 * zoom,
         fontWeight: 700,
         whiteSpace: 'nowrap',
         pointerEvents: 'none',
@@ -285,7 +285,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
           <circle cx="0" cy="100" r="4" fill="#16A34A" />
         </svg>
       ) : isDistance ? (
-        <DistanceSvg item={item} />
+        <DistanceSvg item={item} zoom={zoom} />
       ) : item.type === 'plant' ? (
         <img src="/plant.png" alt="Plant" style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
       ) : (
