@@ -196,7 +196,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     display: 'flex',
     alignItems: isText ? 'flex-start' : 'center',
     justifyContent: isText ? 'flex-start' : 'center',
-    fontSize: isText ? (item.fontSize || 14) * zoom : Math.min(w, h) > 30 ? 11 * zoom : 0,
+    fontSize: (isText || isOutlined) ? (item.fontSize || 14) * zoom : Math.min(w, h) > 30 ? 11 * zoom : 0,
     color: isText ? itemColor : hasStyleProps ? itemColor : '#fff',
     fontWeight: isText ? 500 : 600,
     userSelect: 'none',
@@ -290,6 +290,21 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
         <img src="/plant.png" alt="Plant" style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
       ) : (
         <span>{item.label}</span>
+      )}
+      {isOutlined && (
+        <span style={{
+          position: 'absolute',
+          top: 4,
+          right: 6,
+          fontSize: 10 * zoom,
+          fontWeight: 600,
+          color: itemColor,
+          opacity: 0.7,
+          pointerEvents: 'none',
+          whiteSpace: 'nowrap',
+        }}>
+          {Math.round(item.width * item.height * 10) / 10} ft²
+        </span>
       )}
       {singleSelected && (
         <>

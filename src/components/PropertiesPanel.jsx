@@ -157,6 +157,18 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
           </label>
         </>
       )}
+      {isSection && (
+        <label>
+          Font Size (px)
+          <input
+            type="number"
+            value={item.fontSize || 14}
+            min={8}
+            max={72}
+            onChange={(e) => set('fontSize', Math.max(8, Math.min(72, Number(e.target.value))))}
+          />
+        </label>
+      )}
       {hasStyleProps && (
         <>
           <label>
