@@ -174,6 +174,21 @@ export default function Designer({ initialLayout, onBack }) {
       if ((e.key === 'r' || e.key === 'R') && selectedIds.length === 1) {
         handleRotateItem(selectedIds[0]);
       }
+
+      // Arrow keys to move selected items
+      const arrowMap = { ArrowUp: [0, -0.5], ArrowDown: [0, 0.5], ArrowLeft: [-0.5, 0], ArrowRight: [0.5, 0] };
+      if (arrowMap[e.key]) {
+        e.preventDefault();
+        const [dx, dy] = e.shiftKey ? arrowMap[e.key].map((v) => v * 10) : arrowMap[e.key];
+        updateLayout((prev) => ({
+          ...prev,
+          items: prev.items.map((i) =>
+            selectedIds.includes(i.id)
+              ? { ...i, x: Math.max(0, i.x + dx), y: Math.max(0, i.y + dy) }
+              : i
+          ),
+        }));
+      }
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
