@@ -165,6 +165,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
   const isText = def.isText;
   const isDistance = item.type === 'distance';
   const isSofa = def.isSofa;
+  const isWhiteboard = item.type === 'whiteboard';
   const itemColor = item.color || def.color;
   const hasStyleProps = isOutlined || item.type === 'circle';
   const borderColor = item.borderColor || itemColor;
@@ -178,7 +179,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     height: h,
     backgroundColor: (isText || item.type === 'door' || item.type === 'plant' || isDistance) ? 'transparent'
       : hasStyleProps ? (item.bgColor || 'transparent')
-      : (item.type === 'chair' || isSofa) ? 'transparent'
+      : (item.type === 'chair' || isSofa || isWhiteboard) ? 'transparent'
       : isWood ? def.color : def.color + 'CC',
     backgroundImage: isWood && (item.texture || 'light-oak') !== 'plain'
       ? `url(/${item.texture || 'light-oak'}.jpg)`
@@ -186,7 +187,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     backgroundSize: isWood ? 'cover' : undefined,
     border: (isText || item.type === 'door' || item.type === 'plant' || isDistance)
       ? (selected ? '1px dashed #2563EB' : '1px dashed transparent')
-      : (item.type === 'chair' || isSofa)
+      : (item.type === 'chair' || isSofa || isWhiteboard)
       ? (selected ? '2px solid #2563EB' : 'none')
       : hasStyleProps ? `2px ${borderStyle} ${borderColor}`
       : selected ? '2px solid #2563EB' : `1px solid ${isWood ? '#7a5a3a' : def.color}`,
@@ -292,6 +293,25 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
           <rect x="2" y="18" width="12" height="50" rx="5" fill="#9CA3AF" stroke="#6B7280" strokeWidth="2" />
           {/* Right armrest */}
           <rect x="86" y="18" width="12" height="50" rx="5" fill="#9CA3AF" stroke="#6B7280" strokeWidth="2" />
+        </svg>
+      ) : isWhiteboard ? (
+        <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ display: 'block' }} preserveAspectRatio="none">
+          {/* Board surface */}
+          <rect x="0" y="5" width="100" height="40" rx="2" fill="#E0F2FE" stroke="#7DD3FC" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+          {/* Writing area */}
+          <rect x="5" y="10" width="90" height="30" rx="1" fill="#F0F9FF" stroke="#BAE6FD" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          {/* Marker tray */}
+          <rect x="2" y="45" width="96" height="10" rx="1" fill="#7DD3FC" stroke="#38BDF8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Left leg */}
+          <rect x="12" y="55" width="8" height="42" rx="1" fill="#94A3B8" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Right leg */}
+          <rect x="80" y="55" width="8" height="42" rx="1" fill="#94A3B8" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Left foot */}
+          <rect x="6" y="90" width="20" height="6" rx="2" fill="#94A3B8" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Right foot */}
+          <rect x="74" y="90" width="20" height="6" rx="2" fill="#94A3B8" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Cross brace */}
+          <line x1="16" y1="75" x2="84" y2="75" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
         </svg>
       ) : isDoor ? (
         <svg
