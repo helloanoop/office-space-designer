@@ -7,6 +7,51 @@ function snap(v) {
   return Math.round(v * 2) / 2;
 }
 
+function DistanceSvg({ item }) {
+  const isVert = item.orientation === 'vertical';
+  const len = isVert ? item.height : item.width;
+
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <svg viewBox={isVert ? '0 0 20 100' : '0 0 100 20'} width="100%" height="100%" style={{ display: 'block' }} preserveAspectRatio="none">
+        {isVert ? (
+          <>
+            <line x1="0" y1="0.5" x2="20" y2="0.5" stroke="#ef4444" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <line x1="0" y1="99.5" x2="20" y2="99.5" stroke="#ef4444" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <line x1="10" y1="0" x2="10" y2="100" stroke="#ef4444" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <polygon points="10,0 6,5 14,5" fill="#ef4444" />
+            <polygon points="10,100 6,95 14,95" fill="#ef4444" />
+          </>
+        ) : (
+          <>
+            <line x1="0.5" y1="0" x2="0.5" y2="20" stroke="#ef4444" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <line x1="99.5" y1="0" x2="99.5" y2="20" stroke="#ef4444" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <line x1="0" y1="10" x2="100" y2="10" stroke="#ef4444" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <polygon points="0,10 5,6 5,14" fill="#ef4444" />
+            <polygon points="100,10 95,6 95,14" fill="#ef4444" />
+          </>
+        )}
+      </svg>
+      <span style={{
+        position: 'absolute',
+        left: '50%',
+        top: '50%',
+        transform: 'translate(-50%, -50%)',
+        color: '#ef4444',
+        fontSize: 12,
+        fontWeight: 700,
+        whiteSpace: 'nowrap',
+        pointerEvents: 'none',
+        background: 'rgba(255,255,255,0.85)',
+        padding: '0 4px',
+        borderRadius: 2,
+      }}>
+        {len}ft
+      </span>
+    </div>
+  );
+}
+
 export default function CanvasItem({ item, zoom, selected, selectedCount, onSelect, onMove, onMoveEnd, onMoveGroup, onDelete, onRotate, onResize, onResizeEnd }) {
   const lastDrag = useRef(null);
   const lastResize = useRef(null);
@@ -118,6 +163,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
   const isOutlined = def.outlined;
   const isWood = def.woodGrain;
   const isText = def.isText;
+  const isDistance = item.type === 'distance';
   const itemColor = item.color || def.color;
   const hasStyleProps = isOutlined || item.type === 'circle';
   const borderColor = item.borderColor || itemColor;
@@ -129,7 +175,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     top: y,
     width: w,
     height: h,
-    backgroundColor: (isText || item.type === 'door' || item.type === 'plant') ? 'transparent'
+    backgroundColor: (isText || item.type === 'door' || item.type === 'plant' || isDistance) ? 'transparent'
       : hasStyleProps ? (item.bgColor || 'transparent')
       : item.type === 'chair' ? 'transparent'
       : isWood ? def.color : def.color + 'CC',
@@ -137,7 +183,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
       ? `url(/${item.texture || 'light-oak'}.jpg)`
       : 'none',
     backgroundSize: isWood ? 'cover' : undefined,
-    border: (isText || item.type === 'door' || item.type === 'plant')
+    border: (isText || item.type === 'door' || item.type === 'plant' || isDistance)
       ? (selected ? '1px dashed #2563EB' : '1px dashed transparent')
       : item.type === 'chair'
       ? (selected ? '2px solid #2563EB' : 'none')
@@ -159,7 +205,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     outline: selected ? '2px solid #2563EB' : 'none',
     outlineOffset: 1,
     textShadow: (hasStyleProps || isText) ? 'none' : '0 1px 2px rgba(0,0,0,0.3)',
-    overflow: 'hidden',
+    overflow: isDistance ? 'visible' : 'hidden',
     whiteSpace: isText ? 'pre-wrap' : 'nowrap',
     textOverflow: isText ? undefined : 'ellipsis',
     padding: isText ? '4px 6px' : '0 2px',
@@ -238,6 +284,8 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
           {/* Hinge dot */}
           <circle cx="0" cy="100" r="4" fill="#16A34A" />
         </svg>
+      ) : isDistance ? (
+        <DistanceSvg item={item} />
       ) : item.type === 'plant' ? (
         <img src="/plant.png" alt="Plant" style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
       ) : (
@@ -253,21 +301,33 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
           >
             ×
           </button>
-          <button
-            className="item-btn item-btn-rotate"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={() => onRotate(item.id)}
-            title="Rotate 90°"
-          >
-            ↻
-          </button>
-          {['nw', 'ne', 'sw', 'se'].map((corner) => (
-            <div
-              key={corner}
-              className={`resize-handle resize-${corner}`}
-              onPointerDown={(e) => handleResizeDown(e, corner)}
-            />
-          ))}
+          {!isDistance && (
+            <button
+              className="item-btn item-btn-rotate"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => onRotate(item.id)}
+              title="Rotate 90°"
+            >
+              ↻
+            </button>
+          )}
+          {isDistance ? (
+            (item.orientation === 'vertical' ? ['n', 's'] : ['w', 'e']).map((edge) => (
+              <div
+                key={edge}
+                className={`resize-handle resize-edge-${edge}`}
+                onPointerDown={(e) => handleResizeDown(e, edge)}
+              />
+            ))
+          ) : (
+            ['nw', 'ne', 'sw', 'se'].map((corner) => (
+              <div
+                key={corner}
+                className={`resize-handle resize-${corner}`}
+                onPointerDown={(e) => handleResizeDown(e, corner)}
+              />
+            ))
+          )}
         </>
       )}
     </div>

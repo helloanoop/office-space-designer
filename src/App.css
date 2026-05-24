@@ -788,6 +788,34 @@
   cursor: se-resize;
 }
 
+.resize-edge-w {
+  top: 50%;
+  left: -5px;
+  transform: translateY(-50%);
+  cursor: w-resize;
+}
+
+.resize-edge-e {
+  top: 50%;
+  right: -5px;
+  transform: translateY(-50%);
+  cursor: e-resize;
+}
+
+.resize-edge-n {
+  left: 50%;
+  top: -5px;
+  transform: translateX(-50%);
+  cursor: n-resize;
+}
+
+.resize-edge-s {
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%);
+  cursor: s-resize;
+}
+
 /* ===== PROPERTIES PANEL ===== */
 .properties-panel {
   width: 200px;

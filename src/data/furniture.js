@@ -10,6 +10,7 @@ const furniture = [
   { type: 'plant', label: 'Plant', defaultWidth: 2, defaultHeight: 2, color: '#22C55E', icon: '🌿', shape: 'circle' },
   { type: 'whiteboard', label: 'Whiteboard', defaultWidth: 6, defaultHeight: 0.5, color: '#E5E7EB', icon: '📋' },
   { type: 'text', label: 'Text', defaultWidth: 5, defaultHeight: 2, color: '#333333', icon: '𝐓', isText: true },
+  { type: 'distance', label: 'Distance', defaultWidth: 10, defaultHeight: 1, color: '#ef4444', icon: '↔', isDistance: true },
 ];
 
 export default furniture;

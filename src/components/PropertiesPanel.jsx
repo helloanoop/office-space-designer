@@ -108,6 +108,24 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
           onChange={(e) => set('zIndex', Number(e.target.value))}
         />
       </label>
+      {item.type === 'distance' && (
+        <label>
+          Orientation
+          <select
+            value={item.orientation || 'horizontal'}
+            onChange={(e) => {
+              const newOrient = e.target.value;
+              const oldOrient = item.orientation || 'horizontal';
+              if (newOrient !== oldOrient) {
+                onUpdate(item.id, { orientation: newOrient, width: item.height, height: item.width });
+              }
+            }}
+          >
+            <option value="horizontal">Horizontal</option>
+            <option value="vertical">Vertical</option>
+          </select>
+        </label>
+      )}
       {item.type === 'door' && (
         <label className="prop-checkbox">
           <input
