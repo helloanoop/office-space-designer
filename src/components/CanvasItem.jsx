@@ -8,7 +8,8 @@ function snap(v) {
 }
 
 function DistanceSvg({ item, zoom }) {
-  const isVert = item.orientation === 'vertical';
+  // Derive visual orientation from actual dimensions (handles layout rotation swapping w/h)
+  const isVert = item.height > item.width;
   const len = isVert ? item.height : item.width;
 
   return (

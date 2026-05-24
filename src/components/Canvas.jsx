@@ -1,6 +1,10 @@
 import { useRef, useState, useEffect } from 'react';
 import CanvasItem from './CanvasItem';
+import furniture from '../data/furniture';
 import { transformItem, inverseTransformPosition, inverseTransformPoint, transformDelta, getDisplayDimensions } from '../utils/transform';
+
+// Items with fixed SVG rendering that breaks when dimensions are swapped
+const FIXED_SVG_TYPES = new Set(['sofa2', 'sofa3', 'teapoy', 'whiteboard']);
 
 const SCALE = 10; // 1ft = 10px
 const GRID_SIZE = 5; // 5ft grid
@@ -219,9 +223,28 @@ export default function Canvas({
   const bgImage = layout.bgImage || '';
 
   // Transform items from logical to display coordinates, filter hidden layers
+  const isSwappingRotation = rotation === 90 || rotation === 270;
   const displayItems = layout.items
     .filter((item) => !hiddenLayers.has(item.zIndex ?? 1))
-    .map((item) => transformItem(item, rotation, layout.width, layout.height));
+    .map((item) => {
+      const display = transformItem(item, rotation, layout.width, layout.height);
+      // For fixed-SVG items, dimension swapping breaks their rendering.
+      // Un-swap dimensions and add CSS rotation instead.
+      if (isSwappingRotation && FIXED_SVG_TYPES.has(item.type) && item.width !== item.height) {
+        const cx = display.x + display.width / 2;
+        const cy = display.y + display.height / 2;
+        return {
+          ...display,
+          width: item.width,
+          height: item.height,
+          x: cx - item.width / 2,
+          y: cy - item.height / 2,
+          rotation: ((item.rotation || 0) + (rotation === 90 ? -90 : 90)) % 360,
+          _fixedSvg: true,
+        };
+      }
+      return display;
+    });
 
   const selectedDisplayItem = selectedIds.length === 1
     ? displayItems.find((i) => i.id === selectedIds[0])
@@ -232,10 +255,25 @@ export default function Canvas({
   function handleWrappedMove(id, displayX, displayY) {
     const logicalItem = layout.items.find((i) => i.id === id);
     if (!logicalItem) return;
-    const dw = (rotation === 90 || rotation === 270) ? logicalItem.height : logicalItem.width;
-    const dh = (rotation === 90 || rotation === 270) ? logicalItem.width : logicalItem.height;
-    const logical = inverseTransformPosition(displayX, displayY, dw, dh, rotation, layout.width, layout.height);
-    onMoveItem(id, logical.x, logical.y);
+    const isFixed = FIXED_SVG_TYPES.has(logicalItem.type) && logicalItem.width !== logicalItem.height;
+    // Fixed SVG items keep their original dimensions in display, so pass those directly
+    const dw = isSwappingRotation && !isFixed ? logicalItem.height : logicalItem.width;
+    const dh = isSwappingRotation && !isFixed ? logicalItem.width : logicalItem.height;
+    // For fixed SVG items, we need to re-center back: display position was adjusted
+    if (isSwappingRotation && isFixed) {
+      const cx = displayX + logicalItem.width / 2;
+      const cy = displayY + logicalItem.height / 2;
+      const adjX = cx - dw / 2;
+      const adjY = cy - dh / 2;
+      // Re-swap to match what inverseTransform expects
+      const swappedDw = logicalItem.height;
+      const swappedDh = logicalItem.width;
+      const logical = inverseTransformPosition(adjX, adjY, swappedDw, swappedDh, rotation, layout.width, layout.height);
+      onMoveItem(id, logical.x, logical.y);
+    } else {
+      const logical = inverseTransformPosition(displayX, displayY, dw, dh, rotation, layout.width, layout.height);
+      onMoveItem(id, logical.x, logical.y);
+    }
   }
 
   function handleWrappedResize(id, newDisplayW, newDisplayH, newDisplayX, newDisplayY) {
@@ -259,16 +297,29 @@ export default function Canvas({
     const displayY = Math.round((e.clientY - rect.top) / (SCALE * zoom));
 
     const fi = ghostRef.current;
+    const isFixed = FIXED_SVG_TYPES.has(fi.type) && fi.defaultWidth !== fi.defaultHeight;
     // Display dimensions of the new item at current rotation
-    const dw = (rotation === 90 || rotation === 270) ? fi.defaultHeight : fi.defaultWidth;
-    const dh = (rotation === 90 || rotation === 270) ? fi.defaultWidth : fi.defaultHeight;
+    // Fixed SVG items keep original dimensions even when layout is rotated
+    const dw = (isSwappingRotation && !isFixed) ? fi.defaultHeight : fi.defaultWidth;
+    const dh = (isSwappingRotation && !isFixed) ? fi.defaultWidth : fi.defaultHeight;
 
     // Center in display space
     const centeredDX = Math.max(0, displayX - Math.round(dw / 2));
     const centeredDY = Math.max(0, displayY - Math.round(dh / 2));
 
     // Inverse-transform to logical position
-    const logical = inverseTransformPosition(centeredDX, centeredDY, dw, dh, rotation, layout.width, layout.height);
+    let logical;
+    if (isSwappingRotation && isFixed) {
+      const cx = centeredDX + fi.defaultWidth / 2;
+      const cy = centeredDY + fi.defaultHeight / 2;
+      const swappedW = fi.defaultHeight;
+      const swappedH = fi.defaultWidth;
+      const adjX = cx - swappedW / 2;
+      const adjY = cy - swappedH / 2;
+      logical = inverseTransformPosition(adjX, adjY, swappedW, swappedH, rotation, layout.width, layout.height);
+    } else {
+      logical = inverseTransformPosition(centeredDX, centeredDY, dw, dh, rotation, layout.width, layout.height);
+    }
     onDropItem(fi, logical.x, logical.y);
   }
 
