@@ -166,6 +166,8 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
   const isDistance = item.type === 'distance';
   const isSofa = def.isSofa;
   const isWhiteboard = item.type === 'whiteboard';
+  const isRoundTable = def.isRoundTable;
+  const isTeapoy = def.isTeapoy;
   const itemColor = item.color || def.color;
   const hasStyleProps = isOutlined || item.type === 'circle';
   const borderColor = item.borderColor || itemColor;
@@ -179,7 +181,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     height: h,
     backgroundColor: (isText || item.type === 'door' || item.type === 'plant' || isDistance) ? 'transparent'
       : hasStyleProps ? (item.bgColor || 'transparent')
-      : (item.type === 'chair' || isSofa || isWhiteboard) ? 'transparent'
+      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy) ? 'transparent'
       : isWood ? def.color : def.color + 'CC',
     backgroundImage: isWood && (item.texture || 'light-oak') !== 'plain'
       ? `url(/${item.texture || 'light-oak'}.jpg)`
@@ -187,7 +189,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     backgroundSize: isWood ? 'cover' : undefined,
     border: (isText || item.type === 'door' || item.type === 'plant' || isDistance)
       ? (selected ? '1px dashed #2563EB' : '1px dashed transparent')
-      : (item.type === 'chair' || isSofa || isWhiteboard)
+      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy)
       ? (selected ? '2px solid #2563EB' : 'none')
       : hasStyleProps ? `2px ${borderStyle} ${borderColor}`
       : selected ? '2px solid #2563EB' : `1px solid ${isWood ? '#7a5a3a' : def.color}`,
@@ -294,24 +296,119 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
           {/* Right armrest */}
           <rect x="86" y="18" width="12" height="50" rx="5" fill="#9CA3AF" stroke="#6B7280" strokeWidth="2" />
         </svg>
-      ) : isWhiteboard ? (
+      ) : isRoundTable ? (
+        <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ display: 'block' }}>
+          <defs>
+            <radialGradient id="rt-top" cx="40%" cy="40%" r="55%">
+              <stop offset="0%" stopColor="#DCC8A8" />
+              <stop offset="70%" stopColor="#C4A882" />
+              <stop offset="100%" stopColor="#A8865A" />
+            </radialGradient>
+            <radialGradient id="rt-shine" cx="35%" cy="35%" r="30%">
+              <stop offset="0%" stopColor="white" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* Shadow */}
+          <ellipse cx="52" cy="54" rx="44" ry="44" fill="#000" opacity="0.1" />
+          {/* Table edge/rim */}
+          <circle cx="50" cy="50" r="46" fill="#A8865A" stroke="#8B6D3F" strokeWidth="1.5" />
+          {/* Table top */}
+          <circle cx="50" cy="50" r="43" fill="url(#rt-top)" stroke="#B89B6A" strokeWidth="0.5" />
+          {/* Shine */}
+          <circle cx="50" cy="50" r="43" fill="url(#rt-shine)" />
+          {/* Center pedestal hint */}
+          <circle cx="50" cy="50" r="8" fill="#B89B6A" stroke="#A8865A" strokeWidth="1" opacity="0.5" />
+        </svg>
+      ) : isTeapoy ? (
         <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ display: 'block' }} preserveAspectRatio="none">
-          {/* Board surface */}
-          <rect x="0" y="5" width="100" height="40" rx="2" fill="#E0F2FE" stroke="#7DD3FC" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-          {/* Writing area */}
-          <rect x="5" y="10" width="90" height="30" rx="1" fill="#F0F9FF" stroke="#BAE6FD" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          {/* Marker tray */}
-          <rect x="2" y="45" width="96" height="10" rx="1" fill="#7DD3FC" stroke="#38BDF8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-          {/* Left leg */}
-          <rect x="12" y="55" width="8" height="42" rx="1" fill="#94A3B8" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-          {/* Right leg */}
-          <rect x="80" y="55" width="8" height="42" rx="1" fill="#94A3B8" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <defs>
+            <linearGradient id="tp-top" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#7A4F2B" />
+              <stop offset="50%" stopColor="#5C3A1E" />
+              <stop offset="100%" stopColor="#4A2E17" />
+            </linearGradient>
+          </defs>
+          {/* Shadow */}
+          <rect x="3" y="3" width="97" height="97" rx="4" fill="#000" opacity="0.1" />
+          {/* Table top */}
+          <rect x="0" y="0" width="100" height="100" rx="5" fill="url(#tp-top)" stroke="#3E2510" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          {/* Edge highlight */}
+          <rect x="2" y="2" width="96" height="3" rx="1.5" fill="white" opacity="0.12" />
+          {/* Legs (corner dots) */}
+          <circle cx="10" cy="10" r="4" fill="#3E2510" opacity="0.5" />
+          <circle cx="90" cy="10" r="4" fill="#3E2510" opacity="0.5" />
+          <circle cx="10" cy="90" r="4" fill="#3E2510" opacity="0.5" />
+          <circle cx="90" cy="90" r="4" fill="#3E2510" opacity="0.5" />
+        </svg>
+      ) : isWhiteboard ? (
+        <svg viewBox="0 0 110 105" width="100%" height="100%" style={{ display: 'block' }} preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="wb-face" x1="0" y1="0" x2="0.15" y2="1">
+              <stop offset="0%" stopColor="#F8FBFF" />
+              <stop offset="100%" stopColor="#DBEAFE" />
+            </linearGradient>
+            <linearGradient id="wb-frame" x1="0" y1="0" x2="0.1" y2="1">
+              <stop offset="0%" stopColor="#93C5FD" />
+              <stop offset="100%" stopColor="#3B82F6" />
+            </linearGradient>
+            <linearGradient id="wb-side" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#2563EB" />
+              <stop offset="100%" stopColor="#1D4ED8" />
+            </linearGradient>
+            <linearGradient id="wb-top" x1="0" y1="1" x2="0.3" y2="0">
+              <stop offset="0%" stopColor="#60A5FA" />
+              <stop offset="100%" stopColor="#93C5FD" />
+            </linearGradient>
+            <linearGradient id="wb-metal" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#9CA3AF" />
+              <stop offset="35%" stopColor="#E5E7EB" />
+              <stop offset="100%" stopColor="#6B7280" />
+            </linearGradient>
+            <linearGradient id="wb-tray-f" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#7DD3FC" />
+              <stop offset="100%" stopColor="#0EA5E9" />
+            </linearGradient>
+            <filter id="wb-gshadow" x="-10%" y="-10%" width="130%" height="130%">
+              <feGaussianBlur stdDeviation="2.5" />
+            </filter>
+          </defs>
+          {/* Ground shadow */}
+          <ellipse cx="55" cy="98" rx="48" ry="5" fill="#000" opacity="0.12" filter="url(#wb-gshadow)" />
+          {/* Left leg - angled */}
+          <polygon points="15,56 21,56 19,92 11,92" fill="url(#wb-metal)" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+          {/* Right leg - angled */}
+          <polygon points="79,52 85,52 89,92 83,92" fill="url(#wb-metal)" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
           {/* Left foot */}
-          <rect x="6" y="90" width="20" height="6" rx="2" fill="#94A3B8" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <polygon points="5,91 25,91 23,96 7,96" fill="url(#wb-metal)" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
           {/* Right foot */}
-          <rect x="74" y="90" width="20" height="6" rx="2" fill="#94A3B8" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-          {/* Cross brace */}
-          <line x1="16" y1="75" x2="84" y2="75" stroke="#64748B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          <polygon points="77,91 97,91 99,96 79,96" fill="url(#wb-metal)" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+          {/* Cross brace - angled */}
+          <line x1="17" y1="74" x2="86" y2="72" stroke="#D1D5DB" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <line x1="17" y1="75" x2="86" y2="73" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+          {/* Board top edge (depth) */}
+          <polygon points="2,8 8,3 98,0 92,5" fill="url(#wb-top)" stroke="#3B82F6" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+          {/* Board right edge (depth) */}
+          <polygon points="92,5 98,0 100,46 94,51" fill="url(#wb-side)" stroke="#1E40AF" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+          {/* Board front face */}
+          <polygon points="2,8 92,5 94,51 4,54" fill="url(#wb-frame)" stroke="#2563EB" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {/* Writing surface inset */}
+          <polygon points="7,12 88,9.5 89.5,47 8,49.5" fill="url(#wb-face)" stroke="#BAE6FD" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+          {/* Surface glare/shine */}
+          <polygon points="9,14 55,12 54,19 9,21" fill="white" opacity="0.3" />
+          <polygon points="9,22 30,21 29,26 9,27" fill="white" opacity="0.15" />
+          {/* Marker tray front face */}
+          <polygon points="4,54 94,51 95,56 5,59" fill="url(#wb-tray-f)" stroke="#0284C7" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+          {/* Tray top face */}
+          <polygon points="4,54 10,52 100,49 94,51" fill="#7DD3FC" stroke="#0EA5E9" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+          {/* Tray right face */}
+          <polygon points="94,51 100,49 101,54 95,56" fill="#0369A1" stroke="#0284C7" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+          {/* Markers on tray */}
+          <polygon points="25,54.5 37,54.2 37.2,56.5 25.2,56.8" fill="#EF4444" opacity="0.85" />
+          <polygon points="40,54.1 52,53.8 52.2,56.1 40.2,56.4" fill="#1D4ED8" opacity="0.85" />
+          <polygon points="55,53.7 67,53.4 67.2,55.7 55.2,56" fill="#15803D" opacity="0.85" />
+          {/* Eraser */}
+          <polygon points="72,53.3 80,53.1 80.2,55.6 72.2,55.8" fill="#F5F5F4" stroke="#A8A29E" strokeWidth="0.4" vectorEffect="non-scaling-stroke" />
         </svg>
       ) : isDoor ? (
         <svg
@@ -372,7 +469,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
               ↻
             </button>
           )}
-          {(isSofa || isChair) ? null : isDistance ? (
+          {(isSofa || isChair || isRoundTable || isTeapoy) ? null : isDistance ? (
             (item.orientation === 'vertical' ? ['n', 's'] : ['w', 'e']).map((edge) => (
               <div
                 key={edge}

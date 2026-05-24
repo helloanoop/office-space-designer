@@ -70,7 +70,21 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
           />
         </label>
       </div>
-      {!def?.isSofa && item.type !== 'chair' && (
+      {def?.isRoundTable ? (
+        <label>
+          Radius (ft)
+          <input
+            type="number"
+            value={item.width / 2}
+            min={1}
+            step={0.5}
+            onChange={(e) => {
+              const r = Math.max(1, Number(e.target.value));
+              onUpdate(item.id, { width: r * 2, height: r * 2 });
+            }}
+          />
+        </label>
+      ) : !def?.isSofa && item.type !== 'chair' && !def?.isTeapoy ? (
         <div className="prop-row">
           <label>
             W (ft)
@@ -89,7 +103,7 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
             />
           </label>
         </div>
-      )}
+      ) : null}
       <label>
         Rotation
         <select

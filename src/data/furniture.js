@@ -11,6 +11,8 @@ const furniture = [
   { type: 'whiteboard', label: 'Whiteboard', defaultWidth: 6, defaultHeight: 0.5, color: '#7DD3FC', icon: '📋' },
   { type: 'sofa3', label: 'Sofa 3-Seat', defaultWidth: 7, defaultHeight: 3, color: '#F472B6', icon: '🛋️', isSofa: true, sofaSeats: 3 },
   { type: 'sofa2', label: 'Sofa 2-Seat', defaultWidth: 5, defaultHeight: 3, color: '#F472B6', icon: '🛋️', isSofa: true, sofaSeats: 2 },
+  { type: 'round-table', label: 'Round Table', defaultWidth: 3, defaultHeight: 3, color: '#C4A882', icon: '⬤', isRoundTable: true },
+  { type: 'teapoy', label: 'Teapoy', defaultWidth: 4, defaultHeight: 2, color: '#5C3A1E', icon: '▬', isTeapoy: true },
   { type: 'text', label: 'Text', defaultWidth: 5, defaultHeight: 2, color: '#333333', icon: '𝐓', isText: true },
   { type: 'distance', label: 'Distance', defaultWidth: 10, defaultHeight: 1, color: '#ef4444', icon: '↔', isDistance: true },
 ];
