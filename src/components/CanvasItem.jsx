@@ -164,6 +164,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
   const isWood = def.woodGrain;
   const isText = def.isText;
   const isDistance = item.type === 'distance';
+  const isSofa = def.isSofa;
   const itemColor = item.color || def.color;
   const hasStyleProps = isOutlined || item.type === 'circle';
   const borderColor = item.borderColor || itemColor;
@@ -177,7 +178,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     height: h,
     backgroundColor: (isText || item.type === 'door' || item.type === 'plant' || isDistance) ? 'transparent'
       : hasStyleProps ? (item.bgColor || 'transparent')
-      : item.type === 'chair' ? 'transparent'
+      : (item.type === 'chair' || isSofa) ? 'transparent'
       : isWood ? def.color : def.color + 'CC',
     backgroundImage: isWood && (item.texture || 'light-oak') !== 'plain'
       ? `url(/${item.texture || 'light-oak'}.jpg)`
@@ -185,7 +186,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     backgroundSize: isWood ? 'cover' : undefined,
     border: (isText || item.type === 'door' || item.type === 'plant' || isDistance)
       ? (selected ? '1px dashed #2563EB' : '1px dashed transparent')
-      : item.type === 'chair'
+      : (item.type === 'chair' || isSofa)
       ? (selected ? '2px solid #2563EB' : 'none')
       : hasStyleProps ? `2px ${borderStyle} ${borderColor}`
       : selected ? '2px solid #2563EB' : `1px solid ${isWood ? '#7a5a3a' : def.color}`,
@@ -260,7 +261,28 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
           ))}
         </svg>
       )}
-      {isChair ? (
+      {isSofa ? (
+        <svg
+          viewBox={`0 0 ${def.sofaSeats * 100} 100`}
+          width="100%"
+          height="100%"
+          style={{ display: 'block', transform: item.mirror ? 'scaleY(-1)' : undefined }}
+        >
+          {/* Back */}
+          <rect x="0" y="0" width={def.sofaSeats * 100} height="25" rx="8" fill="#F472B6" stroke="#EC4899" strokeWidth="3" />
+          {/* Arms */}
+          <rect x="0" y="0" width="18" height="100" rx="8" fill="#F472B6" stroke="#EC4899" strokeWidth="3" />
+          <rect x={def.sofaSeats * 100 - 18} y="0" width="18" height="100" rx="8" fill="#F472B6" stroke="#EC4899" strokeWidth="3" />
+          {/* Seat cushions */}
+          {Array.from({ length: def.sofaSeats }, (_, i) => {
+            const seatW = (def.sofaSeats * 100 - 40) / def.sofaSeats;
+            const sx = 20 + i * seatW;
+            return (
+              <rect key={i} x={sx + 2} y="28" width={seatW - 4} height="68" rx="6" fill="#FBCFE8" stroke="#EC4899" strokeWidth="2" />
+            );
+          })}
+        </svg>
+      ) : isChair ? (
         <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ display: 'block' }}>
           <rect x="4" y="20" width="92" height="76" rx="5" fill="none" stroke="#6B7280" strokeWidth="4" />
           <rect x="2" y="2" width="96" height="20" rx="5" fill="none" stroke="#6B7280" strokeWidth="4" />
@@ -326,7 +348,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
               ↻
             </button>
           )}
-          {isDistance ? (
+          {isSofa ? null : isDistance ? (
             (item.orientation === 'vertical' ? ['n', 's'] : ['w', 'e']).map((edge) => (
               <div
                 key={edge}

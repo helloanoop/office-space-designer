@@ -9,6 +9,8 @@ const furniture = [
   { type: 'door', label: 'Door', defaultWidth: 3, defaultHeight: 3, color: '#16A34A', icon: '🚪' },
   { type: 'plant', label: 'Plant', defaultWidth: 2, defaultHeight: 2, color: '#22C55E', icon: '🌿', shape: 'circle' },
   { type: 'whiteboard', label: 'Whiteboard', defaultWidth: 6, defaultHeight: 0.5, color: '#7DD3FC', icon: '📋' },
+  { type: 'sofa3', label: 'Sofa 3-Seat', defaultWidth: 7, defaultHeight: 3, color: '#F472B6', icon: '🛋️', isSofa: true, sofaSeats: 3 },
+  { type: 'sofa2', label: 'Sofa 2-Seat', defaultWidth: 5, defaultHeight: 3, color: '#F472B6', icon: '🛋️', isSofa: true, sofaSeats: 2 },
   { type: 'text', label: 'Text', defaultWidth: 5, defaultHeight: 2, color: '#333333', icon: '𝐓', isText: true },
   { type: 'distance', label: 'Distance', defaultWidth: 10, defaultHeight: 1, color: '#ef4444', icon: '↔', isDistance: true },
 ];

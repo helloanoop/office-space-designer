@@ -70,24 +70,26 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
           />
         </label>
       </div>
-      <div className="prop-row">
-        <label>
-          W (ft)
-          <input
-            type="number"
-            value={item.width}
-            onChange={(e) => set('width', Math.max(1, Number(e.target.value)))}
-          />
-        </label>
-        <label>
-          H (ft)
-          <input
-            type="number"
-            value={item.height}
-            onChange={(e) => set('height', Math.max(1, Number(e.target.value)))}
-          />
-        </label>
-      </div>
+      {!def?.isSofa && (
+        <div className="prop-row">
+          <label>
+            W (ft)
+            <input
+              type="number"
+              value={item.width}
+              onChange={(e) => set('width', Math.max(1, Number(e.target.value)))}
+            />
+          </label>
+          <label>
+            H (ft)
+            <input
+              type="number"
+              value={item.height}
+              onChange={(e) => set('height', Math.max(1, Number(e.target.value)))}
+            />
+          </label>
+        </div>
+      )}
       <label>
         Rotation
         <select
@@ -126,7 +128,7 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
           </select>
         </label>
       )}
-      {item.type === 'door' && (
+      {(item.type === 'door' || item.type === 'sofa3' || item.type === 'sofa2') && (
         <label className="prop-checkbox">
           <input
             type="checkbox"
