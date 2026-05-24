@@ -1,6 +1,14 @@
 import furniture from '../data/furniture';
 import ColorPicker from './ColorPicker';
 
+function getWorkTableDimensions(deskType, people) {
+  const deskW = deskType === 'large' ? 5 : 4;
+  const deskH = deskType === 'large' ? 2.5 : 2;
+  if (people === 1) return { width: deskW, height: deskH };
+  const pairs = people / 2;
+  return { width: deskW * pairs, height: deskH * 2 };
+}
+
 const WOOD_TEXTURES = [
   { value: 'plain', label: 'Plain' },
   { value: 'light-oak', label: 'Light Oak' },
@@ -35,6 +43,7 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
   const isSection = item.type === 'section';
   const isCircle = item.type === 'circle';
   const isText = item.type === 'text';
+  const isWorkTable = def?.isWorkTable;
   const hasStyleProps = isSection || isCircle;
 
   function set(key, value) {
@@ -84,7 +93,7 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
             }}
           />
         </label>
-      ) : !def?.isSofa && item.type !== 'chair' && !def?.isTeapoy ? (
+      ) : !def?.isSofa && item.type !== 'chair' && !def?.isTeapoy && !isWorkTable ? (
         <div className="prop-row">
           <label>
             W (ft)
@@ -151,6 +160,41 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
           />
           Mirror
         </label>
+      )}
+      {isWorkTable && (
+        <>
+          <label>
+            Desk Type
+            <select
+              value={item.deskType || 'standard'}
+              onChange={(e) => {
+                const newType = e.target.value;
+                const dims = getWorkTableDimensions(newType, item.people || 2);
+                onUpdate(item.id, { deskType: newType, width: dims.width, height: dims.height });
+              }}
+            >
+              <option value="standard">Standard (4x2 ft)</option>
+              <option value="large">Large (5x2.5 ft)</option>
+            </select>
+          </label>
+          <label>
+            People
+            <select
+              value={item.people || 2}
+              onChange={(e) => {
+                const newPeople = Number(e.target.value);
+                const dims = getWorkTableDimensions(item.deskType || 'standard', newPeople);
+                onUpdate(item.id, { people: newPeople, width: dims.width, height: dims.height });
+              }}
+            >
+              <option value={1}>1</option>
+              <option value={2}>2</option>
+              <option value={4}>4</option>
+              <option value={6}>6</option>
+              <option value={8}>8</option>
+            </select>
+          </label>
+        </>
       )}
       {isText && (
         <>

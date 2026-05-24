@@ -313,6 +313,10 @@ export default function Designer({ initialLayout, onBack }) {
       rotation: 0,
       zIndex: 1,
     };
+    if (furnitureItem.isWorkTable) {
+      newItem.deskType = 'standard';
+      newItem.people = 2;
+    }
     updateLayout((prev) => ({ ...prev, items: [...prev.items, newItem] }));
     setSelectedIds([newItem.id]);
     ghostRef.current = null;

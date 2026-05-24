@@ -53,6 +53,76 @@ function DistanceSvg({ item, zoom }) {
   );
 }
 
+function WorkTableSvg({ item }) {
+  const deskType = item.deskType || 'standard';
+  const people = item.people || 2;
+  const deskW = deskType === 'large' ? 5 : 4;
+  const deskH = deskType === 'large' ? 2.5 : 2;
+  const pairs = people <= 1 ? 0 : people / 2;
+  const totalW = people <= 1 ? deskW : deskW * pairs;
+  const totalH = people <= 1 ? deskH : deskH * 2;
+
+  const desks = [];
+  if (people === 1) {
+    desks.push({ x: 0, y: 0, monitorDir: 'down' });
+  } else {
+    for (let p = 0; p < pairs; p++) {
+      const pairX = p * deskW;
+      desks.push({ x: pairX, y: 0, monitorDir: 'down' });
+      desks.push({ x: pairX, y: deskH, monitorDir: 'up' });
+    }
+  }
+
+  const monW = deskW * 0.4;
+  const monH = deskH * 0.1;
+  const standW = deskW * 0.04;
+  const standH = deskH * 0.06;
+
+  return (
+    <svg
+      viewBox={`0 0 ${totalW} ${totalH}`}
+      width="100%"
+      height="100%"
+      style={{ display: 'block' }}
+      preserveAspectRatio="none"
+    >
+      {desks.map((d, i) => {
+        const monX = d.x + (deskW - monW) / 2;
+        const monY = d.monitorDir === 'down'
+          ? d.y + deskH * 0.55
+          : d.y + deskH * 0.35 - monH;
+        const standX = d.x + (deskW - standW) / 2;
+        const standY = d.monitorDir === 'down' ? monY + monH : monY - standH;
+
+        return (
+          <g key={i}>
+            <rect x={d.x} y={d.y} width={deskW} height={deskH} fill="#C4A882" stroke="#A8865A" strokeWidth={0.06} />
+            <rect x={monX} y={monY} width={monW} height={monH} rx={0.04} fill="#374151" stroke="#1F2937" strokeWidth={0.03} />
+            <rect x={standX} y={standY} width={standW} height={standH} fill="#6B7280" />
+          </g>
+        );
+      })}
+      {/* Seam line between facing desks */}
+      {people > 1 && (
+        <line
+          x1={0} y1={deskH}
+          x2={totalW} y2={deskH}
+          stroke="#8B6D3F" strokeWidth={0.04}
+        />
+      )}
+      {/* Separator lines between pairs */}
+      {pairs > 1 && Array.from({ length: pairs - 1 }, (_, i) => (
+        <line
+          key={`sep-${i}`}
+          x1={(i + 1) * deskW} y1={0}
+          x2={(i + 1) * deskW} y2={totalH}
+          stroke="#6B5B3E" strokeWidth={0.08}
+        />
+      ))}
+    </svg>
+  );
+}
+
 export default function CanvasItem({ item, zoom, selected, selectedCount, onSelect, onMove, onMoveEnd, onMoveGroup, onDelete, onRotate, onResize, onResizeEnd }) {
   const lastDrag = useRef(null);
   const lastResize = useRef(null);
@@ -169,6 +239,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
   const isWhiteboard = item.type === 'whiteboard';
   const isRoundTable = def.isRoundTable;
   const isTeapoy = def.isTeapoy;
+  const isWorkTable = def.isWorkTable;
   const itemColor = item.color || def.color;
   const hasStyleProps = isOutlined || item.type === 'circle';
   const borderColor = item.borderColor || itemColor;
@@ -182,7 +253,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     height: h,
     backgroundColor: (isText || item.type === 'door' || item.type === 'plant' || isDistance) ? 'transparent'
       : hasStyleProps ? (item.bgColor || 'transparent')
-      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy) ? 'transparent'
+      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy || isWorkTable) ? 'transparent'
       : isWood ? def.color : def.color + 'CC',
     backgroundImage: isWood && (item.texture || 'light-oak') !== 'plain'
       ? `url(/${item.texture || 'light-oak'}.jpg)`
@@ -190,7 +261,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     backgroundSize: isWood ? 'cover' : undefined,
     border: (isText || item.type === 'door' || item.type === 'plant' || isDistance)
       ? (selected ? '1px dashed #2563EB' : '1px dashed transparent')
-      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy)
+      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy || isWorkTable)
       ? (selected ? '2px solid #2563EB' : 'none')
       : hasStyleProps ? `2px ${borderStyle} ${borderColor}`
       : selected ? '2px solid #2563EB' : `1px solid ${isWood ? '#7a5a3a' : def.color}`,
@@ -386,6 +457,8 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
         </svg>
       ) : isDistance ? (
         <DistanceSvg item={item} zoom={zoom} />
+      ) : isWorkTable ? (
+        <WorkTableSvg item={item} />
       ) : item.type === 'plant' ? (
         <img src="/plant.png" alt="Plant" style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
       ) : (
@@ -426,7 +499,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
               ↻
             </button>
           )}
-          {(isSofa || isChair || isRoundTable || isTeapoy) ? null : isDistance ? (
+          {(isSofa || isChair || isRoundTable || isTeapoy || isWorkTable) ? null : isDistance ? (
             (item.orientation === 'vertical' ? ['n', 's'] : ['w', 'e']).map((edge) => (
               <div
                 key={edge}
