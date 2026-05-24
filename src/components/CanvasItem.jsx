@@ -489,7 +489,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
       ) : (
         <span>{item.label}</span>
       )}
-      {isOutlined && (
+      {isOutlined && item.width * item.height >= 50 && (
         <span style={{
           position: 'absolute',
           top: 4,
