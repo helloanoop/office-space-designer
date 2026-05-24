@@ -70,7 +70,7 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
           />
         </label>
       </div>
-      {!def?.isSofa && (
+      {!def?.isSofa && item.type !== 'chair' && (
         <div className="prop-row">
           <label>
             W (ft)

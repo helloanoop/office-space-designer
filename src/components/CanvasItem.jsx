@@ -284,10 +284,14 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
         </svg>
       ) : isChair ? (
         <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ display: 'block' }}>
-          <rect x="4" y="20" width="92" height="76" rx="5" fill="none" stroke="#6B7280" strokeWidth="4" />
-          <rect x="2" y="2" width="96" height="20" rx="5" fill="none" stroke="#6B7280" strokeWidth="4" />
-          <rect x="2" y="20" width="10" height="45" rx="3" fill="none" stroke="#6B7280" strokeWidth="3.5" />
-          <rect x="88" y="20" width="10" height="45" rx="3" fill="none" stroke="#6B7280" strokeWidth="3.5" />
+          {/* Backrest */}
+          <rect x="5" y="2" width="90" height="22" rx="6" fill="#9CA3AF" stroke="#6B7280" strokeWidth="2.5" />
+          {/* Seat */}
+          <rect x="10" y="26" width="80" height="70" rx="8" fill="#D1D5DB" stroke="#6B7280" strokeWidth="2" />
+          {/* Left armrest */}
+          <rect x="2" y="18" width="12" height="50" rx="5" fill="#9CA3AF" stroke="#6B7280" strokeWidth="2" />
+          {/* Right armrest */}
+          <rect x="86" y="18" width="12" height="50" rx="5" fill="#9CA3AF" stroke="#6B7280" strokeWidth="2" />
         </svg>
       ) : isDoor ? (
         <svg
@@ -348,7 +352,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
               ↻
             </button>
           )}
-          {isSofa ? null : isDistance ? (
+          {(isSofa || isChair) ? null : isDistance ? (
             (item.orientation === 'vertical' ? ['n', 's'] : ['w', 'e']).map((edge) => (
               <div
                 key={edge}
