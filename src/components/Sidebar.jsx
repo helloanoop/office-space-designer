@@ -25,6 +25,18 @@ export default function Sidebar({ activeTool, onToolChange, onDragStart, layers,
           </svg>
           Select
         </button>
+        <button
+          className={`tool-btn${activeTool === 'area' ? ' tool-active' : ''}`}
+          onClick={() => onToolChange('area')}
+          title="Area — measure a region"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="3" y="3" width="18" height="18" rx="1" />
+            <line x1="3" y1="12" x2="21" y2="12" strokeDasharray="2 2" />
+            <line x1="12" y1="3" x2="12" y2="21" strokeDasharray="2 2" />
+          </svg>
+          Area
+        </button>
       </div>
       <h3>Furniture</h3>
       <div className="sidebar-items">

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import CanvasItem from './CanvasItem';
 import { transformItem, inverseTransformPosition, inverseTransformPoint, transformDelta, getDisplayDimensions } from '../utils/transform';
 
@@ -97,6 +97,87 @@ function Ruler({ direction, length, dimFt, zoom }) {
   );
 }
 
+function AreaOverlay({ rect, zoom, layoutW, layoutH }) {
+  const s = SCALE * zoom;
+  // Convert px rect to ft
+  const xFt = Math.round(rect.x / s * 10) / 10;
+  const yFt = Math.round(rect.y / s * 10) / 10;
+  const wFt = Math.round(rect.w / s * 10) / 10;
+  const hFt = Math.round(rect.h / s * 10) / 10;
+  const rightFt = Math.round((layoutW - xFt - wFt) * 10) / 10;
+  const bottomFt = Math.round((layoutH - yFt - hFt) * 10) / 10;
+  const areaFt = Math.round(wFt * hFt * 10) / 10;
+
+  const isSmall = rect.w < 80 || rect.h < 50;
+  const centerX = rect.x + rect.w / 2;
+  const centerY = rect.y + rect.h / 2;
+
+  const labelStyle = {
+    position: 'absolute',
+    background: '#7c3aed',
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 600,
+    padding: '1px 5px',
+    borderRadius: 3,
+    whiteSpace: 'nowrap',
+    pointerEvents: 'none',
+    zIndex: 999,
+  };
+
+  const dimStyle = {
+    ...labelStyle,
+    background: '#2563eb',
+  };
+
+  return (
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 200 }}>
+      {/* Area rect */}
+      <div style={{
+        position: 'absolute',
+        left: rect.x,
+        top: rect.y,
+        width: rect.w,
+        height: rect.h,
+        border: '2px dashed #7c3aed',
+        background: 'rgba(124, 58, 237, 0.08)',
+        pointerEvents: 'none',
+      }} />
+
+      {/* Distance lines to edges */}
+      {/* Left */}
+      <div className="guide-line guide-h" style={{ top: centerY, left: 0, width: rect.x }} />
+      {xFt > 0 && <span style={{ ...labelStyle, top: centerY - 9, left: rect.x / 2 - 14 }}>{xFt}ft</span>}
+      {/* Right */}
+      <div className="guide-line guide-h" style={{ top: centerY, left: rect.x + rect.w, width: Math.max(0, rightFt * s) }} />
+      {rightFt > 0 && <span style={{ ...labelStyle, top: centerY - 9, left: rect.x + rect.w + (rightFt * s) / 2 - 14 }}>{rightFt}ft</span>}
+      {/* Top */}
+      <div className="guide-line guide-v" style={{ left: centerX, top: 0, height: rect.y }} />
+      {yFt > 0 && <span style={{ ...labelStyle, left: centerX + 4, top: rect.y / 2 - 9 }}>{yFt}ft</span>}
+      {/* Bottom */}
+      <div className="guide-line guide-v" style={{ left: centerX, top: rect.y + rect.h, height: Math.max(0, bottomFt * s) }} />
+      {bottomFt > 0 && <span style={{ ...labelStyle, left: centerX + 4, top: rect.y + rect.h + (bottomFt * s) / 2 - 9 }}>{bottomFt}ft</span>}
+
+      {/* Width label */}
+      <span style={{ ...dimStyle, top: rect.y - 18, left: centerX - 14 }}>{wFt}ft</span>
+      {/* Height label */}
+      <span style={{ ...dimStyle, top: centerY - 7, left: rect.x - 36 }}>{hFt}ft</span>
+
+      {/* Area label - inside if big enough, outside if small */}
+      <span style={{
+        ...labelStyle,
+        background: '#059669',
+        fontSize: 11,
+        padding: '2px 6px',
+        top: isSmall ? rect.y + rect.h + 6 : centerY - 7,
+        left: isSmall ? rect.x : centerX - 30,
+      }}>
+        {wFt} x {hFt} = {areaFt} ft²
+      </span>
+    </div>
+  );
+}
+
 export default function Canvas({
   layout,
   zoom,
@@ -119,6 +200,12 @@ export default function Canvas({
   const canvasRef = useRef(null);
   const justSelectedRef = useRef(false);
   const [selRect, setSelRect] = useState(null);
+  const [areaRect, setAreaRect] = useState(null);
+
+  // Clear area measurement when switching away from area tool
+  useEffect(() => {
+    if (activeTool !== 'area') setAreaRect(null);
+  }, [activeTool]);
 
   const rotation = layout.layoutRotation || 0;
   const { width: displayW, height: displayH } = getDisplayDimensions(layout.width, layout.height, rotation);
@@ -192,34 +279,55 @@ export default function Canvas({
     }
     if (e.target === e.currentTarget || e.target.classList.contains('canvas-inner')) {
       onDeselect();
+      if (activeTool !== 'area') setAreaRect(null);
     }
   }
 
   function handlePointerDown(e) {
-    if (activeTool !== 'select') return;
+    if (activeTool !== 'select' && activeTool !== 'area') return;
     if (e.target !== e.currentTarget && !e.target.classList.contains('canvas-inner')) return;
     if (e.button !== 0) return;
     e.preventDefault();
 
+    const isArea = activeTool === 'area';
     const rect = canvasRef.current.getBoundingClientRect();
     const startPx = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 
-    setSelRect({ x: startPx.x, y: startPx.y, w: 0, h: 0 });
+    if (isArea) {
+      setAreaRect({ x: startPx.x, y: startPx.y, w: 0, h: 0 });
+    } else {
+      setSelRect({ x: startPx.x, y: startPx.y, w: 0, h: 0 });
+    }
 
     function onMove(e) {
       const cx = e.clientX - rect.left;
       const cy = e.clientY - rect.top;
-      setSelRect({
+      const r = {
         x: Math.min(startPx.x, cx),
         y: Math.min(startPx.y, cy),
         w: Math.abs(cx - startPx.x),
         h: Math.abs(cy - startPx.y),
-      });
+      };
+      if (isArea) setAreaRect(r);
+      else setSelRect(r);
     }
 
     function onUp(e) {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+
+      if (isArea) {
+        // Keep areaRect visible until next click
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        const finalW = Math.abs(cx - startPx.x);
+        const finalH = Math.abs(cy - startPx.y);
+        if (finalW < 3 && finalH < 3) {
+          setAreaRect(null);
+        }
+        return;
+      }
+
       const cx = e.clientX - rect.left;
       const cy = e.clientY - rect.top;
       const rx = Math.min(startPx.x, cx) / (SCALE * zoom);
@@ -232,7 +340,6 @@ export default function Canvas({
       if (rw < 1 && rh < 1) {
         onSelectArea([]);
       } else {
-        // Hit-test against display items in display coordinates
         const ids = displayItems
           .filter((item) => {
             const ix2 = item.x + item.width, iy2 = item.y + item.height;
@@ -261,7 +368,7 @@ export default function Canvas({
             width: totalW,
             height: totalH,
             backgroundColor: bgColor,
-            cursor: activeTool === 'select' ? 'crosshair' : undefined,
+            cursor: (activeTool === 'select' || activeTool === 'area') ? 'crosshair' : undefined,
           }}
           onPointerUp={handleWrappedDrop}
           onPointerDown={handlePointerDown}
@@ -318,6 +425,7 @@ export default function Canvas({
               }}
             />
           )}
+          {areaRect && <AreaOverlay rect={areaRect} zoom={zoom} layoutW={displayW} layoutH={displayH} />}
         </div>
         <Ruler direction="right" length={totalH} dimFt={displayH} zoom={zoom} />
         <div className="ruler-corner" style={{ width: RULER_SIZE, height: RULER_SIZE }} />
