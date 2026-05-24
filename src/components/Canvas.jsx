@@ -4,7 +4,7 @@ import furniture from '../data/furniture';
 import { transformItem, inverseTransformPosition, inverseTransformPoint, transformDelta, getDisplayDimensions } from '../utils/transform';
 
 // Items with fixed SVG rendering that breaks when dimensions are swapped
-const FIXED_SVG_TYPES = new Set(['sofa2', 'sofa3', 'teapoy', 'whiteboard', 'work-table']);
+const FIXED_SVG_TYPES = new Set(['sofa2', 'sofa3', 'teapoy', 'whiteboard', 'work-table', 'phone-booth']);
 
 const SCALE = 10; // 1ft = 10px
 const GRID_SIZE = 5; // 5ft grid

@@ -282,6 +282,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
   const isRoundTable = def.isRoundTable;
   const isTeapoy = def.isTeapoy;
   const isWorkTable = def.isWorkTable;
+  const isPhoneBooth = def.isPhoneBooth;
   const itemColor = item.color || def.color;
   const hasStyleProps = isOutlined || item.type === 'circle';
   const borderColor = item.borderColor || itemColor;
@@ -295,11 +296,11 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     height: h,
     backgroundColor: (isText || item.type === 'door' || item.type === 'plant' || isDistance) ? 'transparent'
       : hasStyleProps ? (item.bgColor || 'transparent')
-      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy || isWorkTable) ? 'transparent'
+      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy || isWorkTable || isPhoneBooth) ? 'transparent'
       : def.color + 'CC',
     border: (isText || item.type === 'door' || item.type === 'plant' || isDistance)
       ? (selected ? '1px dashed #2563EB' : '1px dashed transparent')
-      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy || isWorkTable)
+      : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy || isWorkTable || isPhoneBooth)
       ? (selected ? '2px solid #2563EB' : 'none')
       : hasStyleProps ? `2px ${borderStyle} ${borderColor}`
       : selected ? '2px solid #2563EB' : `1px solid ${def.color}`,
@@ -462,6 +463,27 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
         <DistanceSvg item={item} zoom={zoom} />
       ) : isWorkTable ? (
         <WorkTableSvg item={item} />
+      ) : isPhoneBooth ? (
+        <svg viewBox="0 0 50 70" width="100%" height="100%" style={{ display: 'block' }} preserveAspectRatio="none">
+          {/* Walls */}
+          <rect x="1" y="1" width="48" height="68" rx="2" fill="#EDE9FE" stroke="#8B5CF6" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          {/* Desk/shelf along left wall (runs along height) */}
+          <rect x="5" y="8" width="12" height="50" rx="1" fill="#DDD6FE" stroke="#8B5CF6" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          {/* Monitor (thin edge, top-down, along the desk) */}
+          <rect x="4" y="22" width="1.5" height="16" rx="0.5" fill="#374151" />
+          {/* Monitor stand */}
+          <rect x="5.5" y="28.5" width="3" height="2" fill="#6B7280" />
+          {/* Monitor base */}
+          <ellipse cx="8" cy="30" rx="1.5" ry="3.5" fill="#6B7280" />
+          {/* Keyboard */}
+          <rect x="9" y="24" width="5" height="12" rx="1" fill="#E5E7EB" stroke="#D1D5DB" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+          {/* Mouse */}
+          <ellipse cx="12" cy="42" rx="2" ry="2.5" fill="#E5E7EB" stroke="#D1D5DB" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+          {/* Chair (top-down circle) */}
+          <circle cx="32" cy="30" r="8" fill="#9CA3AF" stroke="#6B7280" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          {/* Chair back arc */}
+          <path d="M 30 22 A 8 8 0 0 0 30 38" fill="none" stroke="#6B7280" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </svg>
       ) : item.type === 'plant' ? (
         <img src="/plant.png" alt="Plant" style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />
       ) : (
@@ -502,7 +524,7 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
               ↻
             </button>
           )}
-          {(isSofa || isChair || isRoundTable || isTeapoy || isWorkTable) ? null : isDistance ? (
+          {(isSofa || isChair || isRoundTable || isTeapoy || isWorkTable || isPhoneBooth) ? null : isDistance ? (
             (item.orientation === 'vertical' ? ['n', 's'] : ['w', 'e']).map((edge) => (
               <div
                 key={edge}

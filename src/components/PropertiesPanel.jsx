@@ -37,6 +37,7 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
   const isCircle = item.type === 'circle';
   const isText = item.type === 'text';
   const isWorkTable = def?.isWorkTable;
+  const isPhoneBooth = def?.isPhoneBooth;
   const hasStyleProps = isSection || isCircle;
 
   function set(key, value) {
@@ -86,7 +87,7 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
             }}
           />
         </label>
-      ) : !def?.isSofa && item.type !== 'chair' && !def?.isTeapoy && !isWorkTable ? (
+      ) : !def?.isSofa && item.type !== 'chair' && !def?.isTeapoy && !isWorkTable && !isPhoneBooth ? (
         <div className="prop-row">
           <label>
             W (ft)
