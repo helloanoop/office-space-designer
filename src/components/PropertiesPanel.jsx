@@ -7,13 +7,24 @@ const WOOD_TEXTURES = [
   { value: 'pine-plank', label: 'Pine Plank' },
 ];
 
-export default function PropertiesPanel({ item, selectedCount, onUpdate }) {
+export default function PropertiesPanel({ item, selectedIds, selectedCount, onUpdate, onUpdateMultiple }) {
   if (selectedCount > 1) {
     return (
       <div className="properties-panel">
         <h4>Selection</h4>
         <p className="multi-select-info">{selectedCount} items selected</p>
         <p className="multi-select-hint">Cmd+C to copy, drag to move</p>
+        <label>
+          Z-Index
+          <input
+            type="number"
+            placeholder="—"
+            onChange={(e) => {
+              const val = Number(e.target.value);
+              if (!isNaN(val)) onUpdateMultiple(selectedIds, { zIndex: val });
+            }}
+          />
+        </label>
       </div>
     );
   }

@@ -197,8 +197,8 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
               y1={0}
               x2={(i + 1) * 5}
               y2={item.height}
-              stroke="rgba(255,255,255,0.45)"
-              strokeWidth={0.15}
+              stroke="rgba(0,0,0,0.3)"
+              strokeWidth={0.3}
             />
           ))}
           {Array.from({ length: tableGridRows - 1 }, (_, i) => (
@@ -208,8 +208,8 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
               y1={(i + 1) * 2.5}
               x2={item.width}
               y2={(i + 1) * 2.5}
-              stroke="rgba(255,255,255,0.45)"
-              strokeWidth={0.15}
+              stroke="rgba(0,0,0,0.3)"
+              strokeWidth={0.3}
             />
           ))}
         </svg>

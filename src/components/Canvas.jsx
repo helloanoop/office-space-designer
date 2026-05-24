@@ -261,18 +261,27 @@ export default function Canvas({
             width: totalW,
             height: totalH,
             backgroundColor: bgColor,
-            backgroundImage: bgImage
-              ? `url(${bgImage}), linear-gradient(to right, ${gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${gridColor} 1px, transparent 1px)`
-              : `linear-gradient(to right, ${gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${gridColor} 1px, transparent 1px)`,
-            backgroundSize: bgImage
-              ? `cover, ${gridPx}px ${gridPx}px, ${gridPx}px ${gridPx}px`
-              : `${gridPx}px ${gridPx}px`,
-            backgroundPosition: '0 0',
             cursor: activeTool === 'select' ? 'crosshair' : undefined,
           }}
           onPointerUp={handleWrappedDrop}
           onPointerDown={handlePointerDown}
         >
+          <div
+            className="canvas-grid"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 0,
+              pointerEvents: 'none',
+              backgroundImage: bgImage
+                ? `url(${bgImage}), linear-gradient(to right, ${gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${gridColor} 1px, transparent 1px)`
+                : `linear-gradient(to right, ${gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${gridColor} 1px, transparent 1px)`,
+              backgroundSize: bgImage
+                ? `cover, ${gridPx}px ${gridPx}px, ${gridPx}px ${gridPx}px`
+                : `${gridPx}px ${gridPx}px`,
+              backgroundPosition: '0 0',
+            }}
+          />
           {selectedDisplayItem && (
             <GuideLines
               item={selectedDisplayItem}

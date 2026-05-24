@@ -388,6 +388,13 @@ export default function Designer({ initialLayout, onBack }) {
     }));
   }
 
+  function handleUpdateMultiple(ids, updates) {
+    updateLayout((prev) => ({
+      ...prev,
+      items: prev.items.map((i) => (ids.includes(i.id) ? { ...i, ...updates } : i)),
+    }));
+  }
+
   return (
     <div className="designer">
       <Toolbar
@@ -441,8 +448,10 @@ export default function Designer({ initialLayout, onBack }) {
         />
         <PropertiesPanel
           item={selectedItem}
+          selectedIds={selectedIds}
           selectedCount={selectedIds.length}
           onUpdate={handleUpdateItem}
+          onUpdateMultiple={handleUpdateMultiple}
         />
       </div>
     </div>
