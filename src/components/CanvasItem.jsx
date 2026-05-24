@@ -343,73 +343,29 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
           <circle cx="90" cy="90" r="4" fill="#3E2510" opacity="0.5" />
         </svg>
       ) : isWhiteboard ? (
-        <svg viewBox="0 0 110 105" width="100%" height="100%" style={{ display: 'block' }} preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="wb-face" x1="0" y1="0" x2="0.15" y2="1">
-              <stop offset="0%" stopColor="#F8FBFF" />
-              <stop offset="100%" stopColor="#DBEAFE" />
-            </linearGradient>
-            <linearGradient id="wb-frame" x1="0" y1="0" x2="0.1" y2="1">
-              <stop offset="0%" stopColor="#93C5FD" />
-              <stop offset="100%" stopColor="#3B82F6" />
-            </linearGradient>
-            <linearGradient id="wb-side" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#2563EB" />
-              <stop offset="100%" stopColor="#1D4ED8" />
-            </linearGradient>
-            <linearGradient id="wb-top" x1="0" y1="1" x2="0.3" y2="0">
-              <stop offset="0%" stopColor="#60A5FA" />
-              <stop offset="100%" stopColor="#93C5FD" />
-            </linearGradient>
-            <linearGradient id="wb-metal" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#9CA3AF" />
-              <stop offset="35%" stopColor="#E5E7EB" />
-              <stop offset="100%" stopColor="#6B7280" />
-            </linearGradient>
-            <linearGradient id="wb-tray-f" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7DD3FC" />
-              <stop offset="100%" stopColor="#0EA5E9" />
-            </linearGradient>
-            <filter id="wb-gshadow" x="-10%" y="-10%" width="130%" height="130%">
-              <feGaussianBlur stdDeviation="2.5" />
-            </filter>
-          </defs>
-          {/* Ground shadow */}
-          <ellipse cx="55" cy="98" rx="48" ry="5" fill="#000" opacity="0.12" filter="url(#wb-gshadow)" />
-          {/* Left leg - angled */}
-          <polygon points="15,56 21,56 19,92 11,92" fill="url(#wb-metal)" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-          {/* Right leg - angled */}
-          <polygon points="79,52 85,52 89,92 83,92" fill="url(#wb-metal)" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-          {/* Left foot */}
-          <polygon points="5,91 25,91 23,96 7,96" fill="url(#wb-metal)" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-          {/* Right foot */}
-          <polygon points="77,91 97,91 99,96 79,96" fill="url(#wb-metal)" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-          {/* Cross brace - angled */}
-          <line x1="17" y1="74" x2="86" y2="72" stroke="#D1D5DB" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-          <line x1="17" y1="75" x2="86" y2="73" stroke="#4B5563" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-          {/* Board top edge (depth) */}
-          <polygon points="2,8 8,3 98,0 92,5" fill="url(#wb-top)" stroke="#3B82F6" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-          {/* Board right edge (depth) */}
-          <polygon points="92,5 98,0 100,46 94,51" fill="url(#wb-side)" stroke="#1E40AF" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-          {/* Board front face */}
-          <polygon points="2,8 92,5 94,51 4,54" fill="url(#wb-frame)" stroke="#2563EB" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-          {/* Writing surface inset */}
-          <polygon points="7,12 88,9.5 89.5,47 8,49.5" fill="url(#wb-face)" stroke="#BAE6FD" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-          {/* Surface glare/shine */}
-          <polygon points="9,14 55,12 54,19 9,21" fill="white" opacity="0.3" />
-          <polygon points="9,22 30,21 29,26 9,27" fill="white" opacity="0.15" />
-          {/* Marker tray front face */}
-          <polygon points="4,54 94,51 95,56 5,59" fill="url(#wb-tray-f)" stroke="#0284C7" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
-          {/* Tray top face */}
-          <polygon points="4,54 10,52 100,49 94,51" fill="#7DD3FC" stroke="#0EA5E9" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
-          {/* Tray right face */}
-          <polygon points="94,51 100,49 101,54 95,56" fill="#0369A1" stroke="#0284C7" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+        <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ display: 'block' }} preserveAspectRatio="none">
+          {/* Board frame */}
+          <rect x="0" y="5" width="100" height="42" rx="2" fill="#60A5FA" stroke="#3B82F6" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          {/* Writing surface */}
+          <rect x="4" y="9" width="92" height="34" rx="1" fill="#EFF6FF" stroke="#BAE6FD" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          {/* Marker tray */}
+          <rect x="2" y="47" width="96" height="7" rx="1" fill="#7DD3FC" stroke="#38BDF8" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           {/* Markers on tray */}
-          <polygon points="25,54.5 37,54.2 37.2,56.5 25.2,56.8" fill="#EF4444" opacity="0.85" />
-          <polygon points="40,54.1 52,53.8 52.2,56.1 40.2,56.4" fill="#1D4ED8" opacity="0.85" />
-          <polygon points="55,53.7 67,53.4 67.2,55.7 55.2,56" fill="#15803D" opacity="0.85" />
+          <rect x="22" y="49" width="10" height="3" rx="0.5" fill="#EF4444" />
+          <rect x="35" y="49" width="10" height="3" rx="0.5" fill="#1D4ED8" />
+          <rect x="48" y="49" width="10" height="3" rx="0.5" fill="#15803D" />
           {/* Eraser */}
-          <polygon points="72,53.3 80,53.1 80.2,55.6 72.2,55.8" fill="#F5F5F4" stroke="#A8A29E" strokeWidth="0.4" vectorEffect="non-scaling-stroke" />
+          <rect x="63" y="49" width="7" height="3" rx="0.5" fill="#E5E7EB" stroke="#9CA3AF" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+          {/* Left leg */}
+          <rect x="12" y="54" width="6" height="40" rx="1" fill="#9CA3AF" stroke="#6B7280" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          {/* Right leg */}
+          <rect x="82" y="54" width="6" height="40" rx="1" fill="#9CA3AF" stroke="#6B7280" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          {/* Left foot */}
+          <rect x="6" y="90" width="18" height="5" rx="1.5" fill="#9CA3AF" stroke="#6B7280" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          {/* Right foot */}
+          <rect x="76" y="90" width="18" height="5" rx="1.5" fill="#9CA3AF" stroke="#6B7280" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          {/* Cross brace */}
+          <line x1="15" y1="75" x2="85" y2="75" stroke="#6B7280" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
         </svg>
       ) : isDoor ? (
         <svg
