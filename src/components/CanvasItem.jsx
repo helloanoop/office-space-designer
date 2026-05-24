@@ -62,21 +62,79 @@ function WorkTableSvg({ item }) {
   const totalW = people <= 1 ? deskW : deskW * pairs;
   const totalH = people <= 1 ? deskH : deskH * 2;
 
+  // Each desk: { x, y, facing } where facing = 'down' means person sits at bottom edge
   const desks = [];
   if (people === 1) {
-    desks.push({ x: 0, y: 0, monitorDir: 'down' });
+    desks.push({ x: 0, y: 0, facing: 'down' });
   } else {
     for (let p = 0; p < pairs; p++) {
       const pairX = p * deskW;
-      desks.push({ x: pairX, y: 0, monitorDir: 'down' });
-      desks.push({ x: pairX, y: deskH, monitorDir: 'up' });
+      desks.push({ x: pairX, y: 0, facing: 'down' });
+      desks.push({ x: pairX, y: deskH, facing: 'up' });
     }
   }
 
-  const monW = deskW * 0.4;
-  const monH = deskH * 0.1;
-  const standW = deskW * 0.04;
-  const standH = deskH * 0.06;
+  // Top-down desk items proportional to desk size
+  const monW = deskW * 0.5;    // monitor screen width (thin strip from top)
+  const monDepth = deskH * 0.03; // very thin — edge of screen from above
+  const standW = deskW * 0.06;
+  const standDepth = deskH * 0.08;
+  const kbW = deskW * 0.35;
+  const kbH = deskH * 0.12;
+  const mouseW = deskW * 0.06;
+  const mouseH = deskH * 0.1;
+
+  function renderDesk(d, i) {
+    const cx = d.x + deskW / 2;
+    // Monitor near the center divider (far from person), keyboard near the person
+    // facing='down' → person at bottom, monitor near top of desk
+    // facing='up' → person at top, monitor near bottom of desk
+    const monitorY = d.facing === 'down' ? d.y + deskH * 0.7 : d.y + deskH * 0.3;
+    const kbMouseY = d.facing === 'down' ? d.y + deskH * 0.3 : d.y + deskH * 0.7;
+
+    // Monitor screen (thin line from top-down view)
+    const monX = cx - monW / 2;
+    const monScreenY = monitorY - monDepth / 2;
+
+    // Monitor stand (between screen and person — toward outer edge)
+    const standX = cx - standW / 2;
+    const standStartY = d.facing === 'down' ? monitorY - monDepth / 2 - standDepth : monitorY + monDepth / 2;
+
+    // Monitor base (wider than stand)
+    const baseW = deskW * 0.12;
+    const baseH = deskH * 0.03;
+    const baseStartY = d.facing === 'down' ? standStartY - baseH : standStartY + standDepth;
+
+    // Keyboard
+    const kbX = cx - kbW / 2;
+    const kbStartY = kbMouseY - kbH / 2;
+
+    // Mouse (to the right of keyboard)
+    const mouseX = kbX + kbW + deskW * 0.06;
+    const mouseStartY = kbMouseY - mouseH / 2;
+
+    return (
+      <g key={i}>
+        {/* Desk surface */}
+        <rect x={d.x} y={d.y} width={deskW} height={deskH} fill="#D4B896" stroke="#B8976A" strokeWidth={0.05} vectorEffect="non-scaling-stroke" />
+        {/* Subtle desk edge highlight */}
+        <rect x={d.x + 0.08} y={d.y + 0.08} width={deskW - 0.16} height={deskH - 0.16} fill="none" stroke="#E8D5B8" strokeWidth={0.03} rx={0.04} vectorEffect="non-scaling-stroke" />
+
+        {/* Monitor screen — thin strip (top-down edge view) */}
+        <rect x={monX} y={monScreenY} width={monW} height={monDepth} fill="#1F2937" rx={0.02} />
+        {/* Monitor stand */}
+        <rect x={standX} y={standStartY} width={standW} height={standDepth} fill="#6B7280" />
+        {/* Monitor base */}
+        <ellipse cx={cx} cy={baseStartY + baseH / 2} rx={baseW / 2} ry={baseH / 2} fill="#6B7280" />
+
+        {/* Keyboard */}
+        <rect x={kbX} y={kbStartY} width={kbW} height={kbH} rx={0.06} fill="#E5E7EB" stroke="#D1D5DB" strokeWidth={0.02} vectorEffect="non-scaling-stroke" />
+
+        {/* Mouse */}
+        <ellipse cx={mouseX + mouseW / 2} cy={mouseStartY + mouseH / 2} rx={mouseW / 2} ry={mouseH / 2} fill="#E5E7EB" stroke="#D1D5DB" strokeWidth={0.02} vectorEffect="non-scaling-stroke" />
+      </g>
+    );
+  }
 
   return (
     <svg
@@ -86,28 +144,13 @@ function WorkTableSvg({ item }) {
       style={{ display: 'block' }}
       preserveAspectRatio="none"
     >
-      {desks.map((d, i) => {
-        const monX = d.x + (deskW - monW) / 2;
-        const monY = d.monitorDir === 'down'
-          ? d.y + deskH * 0.55
-          : d.y + deskH * 0.35 - monH;
-        const standX = d.x + (deskW - standW) / 2;
-        const standY = d.monitorDir === 'down' ? monY + monH : monY - standH;
-
-        return (
-          <g key={i}>
-            <rect x={d.x} y={d.y} width={deskW} height={deskH} fill="#C4A882" stroke="#A8865A" strokeWidth={0.06} />
-            <rect x={monX} y={monY} width={monW} height={monH} rx={0.04} fill="#374151" stroke="#1F2937" strokeWidth={0.03} />
-            <rect x={standX} y={standY} width={standW} height={standH} fill="#6B7280" />
-          </g>
-        );
-      })}
-      {/* Seam line between facing desks */}
+      {desks.map(renderDesk)}
+      {/* Divider line between facing desks */}
       {people > 1 && (
         <line
           x1={0} y1={deskH}
           x2={totalW} y2={deskH}
-          stroke="#8B6D3F" strokeWidth={0.04}
+          stroke="#A8865A" strokeWidth={0.06} vectorEffect="non-scaling-stroke"
         />
       )}
       {/* Separator lines between pairs */}
@@ -116,7 +159,7 @@ function WorkTableSvg({ item }) {
           key={`sep-${i}`}
           x1={(i + 1) * deskW} y1={0}
           x2={(i + 1) * deskW} y2={totalH}
-          stroke="#6B5B3E" strokeWidth={0.08}
+          stroke="#A8865A" strokeWidth={0.06} vectorEffect="non-scaling-stroke"
         />
       ))}
     </svg>
