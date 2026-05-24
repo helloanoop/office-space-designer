@@ -1,6 +1,5 @@
 const furniture = [
   { type: 'chair', label: 'Chair', defaultWidth: 2, defaultHeight: 2, color: '#9CA3AF', icon: '🪑' },
-  { type: 'table', label: 'Table', defaultWidth: 5, defaultHeight: 3, color: '#7A5C2B', icon: '🪵', woodGrain: true },
   { type: 'circle', label: 'Circle', defaultWidth: 4, defaultHeight: 4, color: '#6B4423', icon: '⭕', shape: 'circle' },
   { type: 'section', label: 'Section', defaultWidth: 15, defaultHeight: 12, color: '#2563EB', icon: '🏢', outlined: true },
   { type: 'pillar', label: 'Pillar', defaultWidth: 2, defaultHeight: 2, color: '#374151', icon: '⬛' },

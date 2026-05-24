@@ -232,7 +232,6 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
 
   const isCircle = def.shape === 'circle';
   const isOutlined = def.outlined;
-  const isWood = def.woodGrain;
   const isText = def.isText;
   const isDistance = item.type === 'distance';
   const isSofa = def.isSofa;
@@ -254,17 +253,13 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
     backgroundColor: (isText || item.type === 'door' || item.type === 'plant' || isDistance) ? 'transparent'
       : hasStyleProps ? (item.bgColor || 'transparent')
       : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy || isWorkTable) ? 'transparent'
-      : isWood ? def.color : def.color + 'CC',
-    backgroundImage: isWood && (item.texture || 'light-oak') !== 'plain'
-      ? `url(/${item.texture || 'light-oak'}.jpg)`
-      : 'none',
-    backgroundSize: isWood ? 'cover' : undefined,
+      : def.color + 'CC',
     border: (isText || item.type === 'door' || item.type === 'plant' || isDistance)
       ? (selected ? '1px dashed #2563EB' : '1px dashed transparent')
       : (item.type === 'chair' || isSofa || isWhiteboard || isRoundTable || isTeapoy || isWorkTable)
       ? (selected ? '2px solid #2563EB' : 'none')
       : hasStyleProps ? `2px ${borderStyle} ${borderColor}`
-      : selected ? '2px solid #2563EB' : `1px solid ${isWood ? '#7a5a3a' : def.color}`,
+      : selected ? '2px solid #2563EB' : `1px solid ${def.color}`,
     borderRadius: isCircle ? '50%' : 2,
     transform: `rotate(${item.rotation || 0}deg)`,
     transformOrigin: 'center center',
@@ -290,13 +285,8 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
   };
 
   const isChair = item.type === 'chair';
-  const isTable = item.type === 'table';
   const isDoor = item.type === 'door';
   const singleSelected = selected && selectedCount === 1;
-
-  // Table internal grid: 5ft wide columns, 2.5ft tall rows
-  const tableGridCols = isTable ? Math.floor(item.width / 5) : 0;
-  const tableGridRows = isTable ? Math.floor(item.height / 2.5) : 0;
 
   return (
     <div
@@ -304,38 +294,6 @@ export default function CanvasItem({ item, zoom, selected, selectedCount, onSele
       style={style}
       onPointerDown={handlePointerDown}
     >
-      {isTable && (
-        <svg
-          viewBox={`0 0 ${item.width} ${item.height}`}
-          width="100%"
-          height="100%"
-          preserveAspectRatio="none"
-          style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
-        >
-          {Array.from({ length: tableGridCols - 1 }, (_, i) => (
-            <line
-              key={`c${i}`}
-              x1={(i + 1) * 5}
-              y1={0}
-              x2={(i + 1) * 5}
-              y2={item.height}
-              stroke="rgba(0,0,0,0.3)"
-              strokeWidth={0.3}
-            />
-          ))}
-          {Array.from({ length: tableGridRows - 1 }, (_, i) => (
-            <line
-              key={`r${i}`}
-              x1={0}
-              y1={(i + 1) * 2.5}
-              x2={item.width}
-              y2={(i + 1) * 2.5}
-              stroke="rgba(0,0,0,0.3)"
-              strokeWidth={0.3}
-            />
-          ))}
-        </svg>
-      )}
       {isSofa ? (
         <svg
           viewBox={`0 0 ${def.sofaSeats * 100} 100`}

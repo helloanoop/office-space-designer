@@ -9,12 +9,6 @@ function getWorkTableDimensions(deskType, people) {
   return { width: deskW * pairs, height: deskH * 2 };
 }
 
-const WOOD_TEXTURES = [
-  { value: 'plain', label: 'Plain' },
-  { value: 'light-oak', label: 'Light Oak' },
-  { value: 'pine-plank', label: 'Pine Plank' },
-];
-
 export default function PropertiesPanel({ item, selectedIds, selectedCount, onUpdate, onUpdateMultiple }) {
   if (selectedCount > 1) {
     return (
@@ -39,7 +33,6 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
   if (!item) return null;
 
   const def = furniture.find((f) => f.type === item.type);
-  const isWood = def?.woodGrain;
   const isSection = item.type === 'section';
   const isCircle = item.type === 'circle';
   const isText = item.type === 'text';
@@ -264,28 +257,6 @@ export default function PropertiesPanel({ item, selectedIds, selectedCount, onUp
               <option value="dotted">Dotted</option>
             </select>
           </label>
-        </>
-      )}
-      {isWood && (
-        <>
-          <label>Texture</label>
-          <div className="texture-options">
-            {WOOD_TEXTURES.map((t) => (
-              <button
-                key={t.value}
-                className={`texture-swatch${(item.texture || 'light-oak') === t.value ? ' texture-active' : ''}`}
-                onClick={() => set('texture', t.value)}
-                title={t.label}
-              >
-                {t.value === 'plain' ? (
-                  <span className="swatch-plain" />
-                ) : (
-                  <img src={`/${t.value}.jpg`} alt={t.label} />
-                )}
-                <span className="swatch-label">{t.label}</span>
-              </button>
-            ))}
-          </div>
         </>
       )}
     </div>
