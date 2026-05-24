@@ -4,7 +4,6 @@ const furniture = [
   { type: 'section', label: 'Section', defaultWidth: 15, defaultHeight: 12, color: '#2563EB', icon: '🏢', outlined: true },
   { type: 'pillar', label: 'Pillar', defaultWidth: 2, defaultHeight: 2, color: '#374151', icon: '⬛' },
   { type: 'wall', label: 'Wall', defaultWidth: 10, defaultHeight: 0.5, color: '#1F2937', icon: '🧱' },
-  { type: 'cabinet', label: 'Cabinet', defaultWidth: 4, defaultHeight: 2, color: '#78716C', icon: '🗄️' },
   { type: 'door', label: 'Door', defaultWidth: 3, defaultHeight: 3, color: '#16A34A', icon: '🚪' },
   { type: 'plant', label: 'Plant', defaultWidth: 2, defaultHeight: 2, color: '#22C55E', icon: '🌿', shape: 'circle' },
   { type: 'whiteboard', label: 'Whiteboard', defaultWidth: 6, defaultHeight: 0.5, color: '#7DD3FC', icon: '📋' },
