@@ -1,0 +1,15 @@
+const furniture = [
+  { type: 'chair', label: 'Chair', defaultWidth: 2, defaultHeight: 2, color: '#8B5CF6', icon: '🪑' },
+  { type: 'table', label: 'Table', defaultWidth: 5, defaultHeight: 3, color: '#7A5C2B', icon: '🪵', woodGrain: true },
+  { type: 'circle', label: 'Circle', defaultWidth: 4, defaultHeight: 4, color: '#6B4423', icon: '⭕', shape: 'circle' },
+  { type: 'section', label: 'Section', defaultWidth: 15, defaultHeight: 12, color: '#2563EB', icon: '🏢', outlined: true },
+  { type: 'pillar', label: 'Pillar', defaultWidth: 2, defaultHeight: 2, color: '#374151', icon: '⬛' },
+  { type: 'wall', label: 'Wall', defaultWidth: 10, defaultHeight: 0.5, color: '#1F2937', icon: '🧱' },
+  { type: 'cabinet', label: 'Cabinet', defaultWidth: 4, defaultHeight: 2, color: '#78716C', icon: '🗄️' },
+  { type: 'door', label: 'Door', defaultWidth: 3, defaultHeight: 3, color: '#16A34A', icon: '🚪' },
+  { type: 'plant', label: 'Plant', defaultWidth: 2, defaultHeight: 2, color: '#22C55E', icon: '🌿', shape: 'circle' },
+  { type: 'whiteboard', label: 'Whiteboard', defaultWidth: 6, defaultHeight: 0.5, color: '#E5E7EB', icon: '📋' },
+  { type: 'text', label: 'Text', defaultWidth: 5, defaultHeight: 2, color: '#333333', icon: '𝐓', isText: true },
+];
+
+export default furniture;

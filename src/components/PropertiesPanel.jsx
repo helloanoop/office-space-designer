@@ -1,0 +1,192 @@
+import furniture from '../data/furniture';
+import ColorPicker from './ColorPicker';
+
+const WOOD_TEXTURES = [
+  { value: 'plain', label: 'Plain' },
+  { value: 'light-oak', label: 'Light Oak' },
+  { value: 'pine-plank', label: 'Pine Plank' },
+];
+
+export default function PropertiesPanel({ item, selectedCount, onUpdate }) {
+  if (selectedCount > 1) {
+    return (
+      <div className="properties-panel">
+        <h4>Selection</h4>
+        <p className="multi-select-info">{selectedCount} items selected</p>
+        <p className="multi-select-hint">Cmd+C to copy, drag to move</p>
+      </div>
+    );
+  }
+  if (!item) return null;
+
+  const def = furniture.find((f) => f.type === item.type);
+  const isWood = def?.woodGrain;
+  const isSection = item.type === 'section';
+  const isCircle = item.type === 'circle';
+  const isText = item.type === 'text';
+  const hasStyleProps = isSection || isCircle;
+
+  function set(key, value) {
+    onUpdate(item.id, { [key]: value });
+  }
+
+  return (
+    <div className="properties-panel">
+      <h4>Properties</h4>
+      <label>
+        Label
+        <input
+          type="text"
+          value={item.label}
+          onChange={(e) => set('label', e.target.value)}
+        />
+      </label>
+      <div className="prop-row">
+        <label>
+          X (ft)
+          <input
+            type="number"
+            value={item.x}
+            onChange={(e) => set('x', Math.max(0, Number(e.target.value)))}
+          />
+        </label>
+        <label>
+          Y (ft)
+          <input
+            type="number"
+            value={item.y}
+            onChange={(e) => set('y', Math.max(0, Number(e.target.value)))}
+          />
+        </label>
+      </div>
+      <div className="prop-row">
+        <label>
+          W (ft)
+          <input
+            type="number"
+            value={item.width}
+            onChange={(e) => set('width', Math.max(1, Number(e.target.value)))}
+          />
+        </label>
+        <label>
+          H (ft)
+          <input
+            type="number"
+            value={item.height}
+            onChange={(e) => set('height', Math.max(1, Number(e.target.value)))}
+          />
+        </label>
+      </div>
+      <label>
+        Rotation
+        <select
+          value={item.rotation || 0}
+          onChange={(e) => set('rotation', Number(e.target.value))}
+        >
+          <option value={0}>0°</option>
+          <option value={90}>90°</option>
+          <option value={180}>180°</option>
+          <option value={270}>270°</option>
+        </select>
+      </label>
+      <label>
+        Z-Index
+        <input
+          type="number"
+          value={item.zIndex ?? 1}
+          onChange={(e) => set('zIndex', Number(e.target.value))}
+        />
+      </label>
+      {item.type === 'door' && (
+        <label className="prop-checkbox">
+          <input
+            type="checkbox"
+            checked={!!item.mirror}
+            onChange={(e) => set('mirror', e.target.checked)}
+          />
+          Mirror
+        </label>
+      )}
+      {isText && (
+        <>
+          <label>
+            Font Size (px)
+            <input
+              type="number"
+              value={item.fontSize || 14}
+              min={8}
+              max={72}
+              onChange={(e) => set('fontSize', Math.max(8, Math.min(72, Number(e.target.value))))}
+            />
+          </label>
+          <label>
+            Color
+            <ColorPicker
+              value={item.color || '#333333'}
+              onChange={(c) => set('color', c)}
+            />
+          </label>
+        </>
+      )}
+      {hasStyleProps && (
+        <>
+          <label>
+            Label Color
+            <ColorPicker
+              value={item.color || def?.color || '#2563EB'}
+              onChange={(c) => set('color', c)}
+            />
+          </label>
+          <label>
+            Background
+            <ColorPicker
+              value={item.bgColor || 'transparent'}
+              onChange={(c) => set('bgColor', c)}
+              showTransparent
+            />
+          </label>
+          <label>
+            Border Color
+            <ColorPicker
+              value={item.borderColor || item.color || def?.color || '#2563EB'}
+              onChange={(c) => set('borderColor', c)}
+            />
+          </label>
+          <label>
+            Border Style
+            <select
+              value={item.borderStyle || 'dashed'}
+              onChange={(e) => set('borderStyle', e.target.value)}
+            >
+              <option value="dashed">Dashed</option>
+              <option value="solid">Solid</option>
+              <option value="dotted">Dotted</option>
+            </select>
+          </label>
+        </>
+      )}
+      {isWood && (
+        <>
+          <label>Texture</label>
+          <div className="texture-options">
+            {WOOD_TEXTURES.map((t) => (
+              <button
+                key={t.value}
+                className={`texture-swatch${(item.texture || 'light-oak') === t.value ? ' texture-active' : ''}`}
+                onClick={() => set('texture', t.value)}
+                title={t.label}
+              >
+                {t.value === 'plain' ? (
+                  <span className="swatch-plain" />
+                ) : (
+                  <img src={`/${t.value}.jpg`} alt={t.label} />
+                )}
+                <span className="swatch-label">{t.label}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
